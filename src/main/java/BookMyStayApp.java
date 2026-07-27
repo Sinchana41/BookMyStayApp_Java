@@ -9,19 +9,21 @@ import java.util.Map;
 
 public class BookMyStayApp {
     public static void main(String[] args) {
-        // Create sample reservation
-        Reservation res = new Reservation("Arjun", RoomType.SUITE, 1);
-        String bookingId = res.getBookingId();
+        BookingHistoryService historyService = new BookingHistoryService();
 
-        AddOnServiceManager addOnManager = new AddOnServiceManager();
+        // 1. Simulate confirming bookings
+        Reservation res1 = new Reservation("Arjun", RoomType.SUITE, 1, 350.0);
+        Reservation res2 = new Reservation("Aryan", RoomType.DOUBLE, 2, 360.0);
+        Reservation res3 = new Reservation("Athesh", RoomType.SINGLE, 1, 100.0);
 
-        System.out.println("--- ADDING OPTIONAL SERVICES ---");
-        // 1. Attach multiple services to Arjun's booking ID
-        addOnManager.addServiceToReservation(bookingId, ServiceType.BREAKFAST);
-        addOnManager.addServiceToReservation(bookingId, ServiceType.AIRPORT_PICKUP);
-        addOnManager.addServiceToReservation(bookingId, ServiceType.SPA_PACKAGE);
+        historyService.recordReservation(res1);
+        historyService.recordReservation(res2);
+        historyService.recordReservation(res3);
 
-        // 2. View itemized service breakdown and total charges
-        addOnManager.displayServiceBreakdown(bookingId);
+        // 2. Simulate cancellation by guest (Aryan)
+        historyService.cancelReservation(res2.getBookingId());
+
+        // 3. Generate historical audit and management report
+        historyService.generateManagementReport();
     }
 }

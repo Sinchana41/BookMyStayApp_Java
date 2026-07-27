@@ -2,6 +2,7 @@ import com.bookmystay.dto.RoomSearchResultDTO;
 import com.bookmystay.model.Reservation;
 import com.bookmystay.model.RoomType;
 import com.bookmystay.service.BookingQueueService;
+import com.bookmystay.service.RoomAllocationService;
 import com.bookmystay.service.RoomInventoryService;
 import com.bookmystay.service.RoomSearchService;
 
@@ -10,31 +11,29 @@ import java.util.Map;
 
 public class BookMyStayApp {
     public static void main(String[] args) {
-        // 1. Setup Inventory (Only 1 Suite available)
+        // 1. Setup Inventory (2 Suites available)
         RoomInventoryService inventoryService = new RoomInventoryService();
-        inventoryService.addOrUpdateRoomType(RoomType.SINGLE, 5, 100.0, List.of("WiFi", "TV"));
-        inventoryService.addOrUpdateRoomType(RoomType.SUITE, 1, 350.0, List.of("WiFi", "Jacuzzi"));
+        inventoryService.addOrUpdateRoomType(RoomType.SUITE, 2, 350.0, List.of("WiFi", "Jacuzzi"));
 
-        BookingQueueService queueService = new BookingQueueService(inventoryService);
+        RoomAllocationService allocationService = new RoomAllocationService(inventoryService);
 
-        System.out.println("\n--- 1. ARRIVING HIGH TRAFFIC REQUESTS (ENQUEUE) ---");
-        // Guest A, B, and C all request the SUITE almost simultaneously
-        queueService.addBookingRequest(new Reservation("Athish", RoomType.SUITE, 1));
-        queueService.addBookingRequest(new Reservation("Arjun", RoomType.SUITE, 1));
-        queueService.addBookingRequest(new Reservation("Abhimanyu", RoomType.SINGLE, 2));
+        // 2. Create Reservations
+        Reservation res1 = new Reservation("Alice", RoomType.SUITE, 1);
+        Reservation res2 = new Reservation("Bob", RoomType.SUITE, 1);
+        Reservation res3 = new Reservation("Charlie", RoomType.SUITE, 1); // Extra request
 
-        System.out.println("\nPending Requests in Queue: " + queueService.getPendingRequestCount());
+        System.out.println("--- ALLOCATING PHYSICAL ROOMS ---");
 
-        System.out.println("\n--- 2. SEQUENTIAL FIFO PROCESSING ---");
-        // Athish arrived first -> Gets the 1 SUITE
-        queueService.processNextRequest();
+        // Alice gets SUITE-301
+        allocationService.allocateRoom(res1);
 
-        // Arjun arrived second -> Rejected because Alice took the last SUITE
-        queueService.processNextRequest();
+        // Bob gets SUITE-302
+        allocationService.allocateRoom(res2);
 
-        // Abhimanyu requested SINGLE -> Confirmed (5 available)
-        queueService.processNextRequest();
+        // Charlie tries to allocate, but fails (0 Suites left)
+        allocationService.allocateRoom(res3);
 
-        System.out.println("\nPending Requests in Queue: " + queueService.getPendingRequestCount());
+        // 3. Display physical room layout snapshot
+        allocationService.displayAllocations();
     }
 }

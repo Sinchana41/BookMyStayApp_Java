@@ -46,6 +46,12 @@ public class RoomInventoryService {
         }
         return details.getPricePerNight();
     }
+    /**
+     * O(1) lookup to get room details (price and amenities).
+     */
+    public RoomTypeDetails getRoomDetails(RoomType roomType) {
+        return roomDetails.get(roomType);
+    }
 
     /**
      * Displays a full real-time snapshot of the room inventory.
